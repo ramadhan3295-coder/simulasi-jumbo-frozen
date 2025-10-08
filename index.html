@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#e11d48">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalkulator Paket Dimsum Jumbo Frozen</title>
+<style>
+  :root {
+    --merah: #e11d48;
+    --biru: #1d4ed8;
+    --biru-hover: #2563eb;
+    --merah-del: #dc2626;
+    --merah-del-hover: #b91c1c;
+    --abu: #f8fafc;
+    --putih: #ffffff;
+  }
+
+  body {
+    font-family: "Poppins", Arial, sans-serif;
+    margin: 10px;
+    background: var(--abu);
+    color: #333;
+  }
+
+  h2 {
+    text-align: center;
+    color: var(--merah);
+    margin-bottom: 15px;
+  }
+
+  .card {
+    background: var(--putih);
+    border-radius: 10px;
+    padding: 15px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+  }
+
+  label {
+    font-weight: 600;
+    display: block;
+    margin-top: 10px;
+  }
+
+  select, input {
+    width: 100%;
+    padding: 8px 10px;
+    margin-top: 5px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 15px;
+  }
+
+  button {
+    background: var(--biru);
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    margin-top: 15px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+  }
+
+  button:hover { background: var(--biru-hover); }
+  .delete-btn { background: var(--merah-del); }
+  .delete-btn:hover { background: var(--merah-del-hover); }
+
+  .info-box {
+    background: #fef2f2;
+    border-left: 5px solid var(--merah);
+    padding: 10px;
+    border-radius: 8px;
+    margin-top: 15px;
+    line-height: 1.6;
+    font-size: 15px;
+  }
+
+  .notif {
+    display: none;
+    padding: 10px;
+    margin-top: 10px;
+    border-radius: 8px;
+    font-weight: 600;
+    text-align: center;
+  }
+  .notif.success { background: #dcfce7; color: #166534; }
+  .notif.error { background: #fee2e2; color: #991b1b; }
+
+  .table-container {
+    overflow-x: auto;
+    background: var(--putih);
+    border-radius: 10px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+    padding: 10px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 800px;
+  }
+
+  th, td {
+    border: 1px solid #e5e7eb;
+    padding: 10px;
+    text-align: center;
+    font-size: 14px;
+  }
+
+  th {
+    background: var(--merah);
+    color: white;
+  }
+
+  #totalProfitBox {
+    margin-top: 15px;
+    font-size: 17px;
+    font-weight: 700;
+    text-align: right;
+    background: #fef9c3;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #facc15;
+  }
+
+  @media (max-width: 600px) {
+    body { margin: 5px; }
+    table { font-size: 12px; }
+    th, td { padding: 6px; }
+  }
+</style>
+</head>
+<body>
+
+<h2>Kalkulator Paket Dimsum Jumbo Frozen</h2>
+
+<div class="card">
+  <label>Pilih Jenis Pembeli:</label>
+  <select id="jenisPembeli">
+    <option value="enduser">End User / Pelanggan</option>
+    <option value="reseller">Reseller</option>
+  </select>
+
+  <label>Pilih Jenis Paket:</label>
+  <select id="jenisPaket">
+    <option value="eceran">Eceran</option>
+    <option value="perpack">Per Pack</option>
+  </select>
+
+  <label>Pilih Paket:</label>
+  <select id="paket"></select>
+
+  <div id="infoPaket" class="info-box" style="display:none;"></div>
+
+  <label>Harga Penjualan Pack (Rp):</label>
+  <input type="number" id="hargaJualPack" placeholder="Isi harga jual pack">
+
+  <button onclick="tambahData()">+ Tambah ke Rekap</button>
+
+  <div id="notif" class="notif"></div>
+</div>
+
+<div class="table-container">
+  <table id="rekapTable">
+    <thead>
+      <tr>
+        <th>Jenis Pembeli</th>
+        <th>Jenis Paket</th>
+        <th>Nama Paket</th>
+        <th>Pcs</th>
+        <th>Total Beli Pabrik</th>
+        <th>Harga Jual Pack</th>
+        <th>Harga per pcs</th>
+        <th>Profit Bersih</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<div id="totalProfitBox">Total Profit Bersih: Rp 0</div>
+
+<script>
+const dataPaket = {
+  enduser: {
+    eceran: [
+      { nama: "Paket jumbo frozen 4", pcs: 4, beli: 7200, jual: 10000 },
+      { nama: "Paket jumbo frozen 6", pcs: 6, beli: 10800, jual: 15000 },
+      { nama: "Paket jumbo frozen 8", pcs: 8, beli: 14400, jual: 20000 },
+      { nama: "Paket jumbo frozen 10", pcs: 10, beli: 18000, jual: 25000 }
+    ],
+    perpack: [
+      { nama: "Paket jumbo frozen 50", pcs: 50, beli: 90000, jual: 115000 },
+      { nama: "Paket jumbo frozen 100", pcs: 100, beli: 180000, jual: 230000 },
+      { nama: "Paket jumbo frozen 200", pcs: 200, beli: 360000, jual: 440000 },
+      { nama: "Paket jumbo frozen 300", pcs: 300, beli: 540000, jual: 660000 },
+      { nama: "Paket jumbo frozen 500", pcs: 500, beli: 900000, jual: 1150000 },
+      { nama: "Paket jumbo frozen 1000", pcs: 1000, beli: 1800000, jual: 2100000 }
+    ]
+  },
+  reseller: {
+    eceran: [
+      { nama: "Paket jumbo frozen 4", pcs: 4, beli: 7200, jual: 8000 },
+      { nama: "Paket jumbo frozen 6", pcs: 6, beli: 10800, jual: 12000 },
+      { nama: "Paket jumbo frozen 8", pcs: 8, beli: 14400, jual: 16000 },
+      { nama: "Paket jumbo frozen 10", pcs: 10, beli: 18000, jual: 20000 }
+    ],
+    perpack: [
+      { nama: "Paket jumbo frozen 50", pcs: 50, beli: 90000, jual: 105000 },
+      { nama: "Paket jumbo frozen 100", pcs: 100, beli: 180000, jual: 210000 },
+      { nama: "Paket jumbo frozen 200", pcs: 200, beli: 360000, jual: 400000 },
+      { nama: "Paket jumbo frozen 300", pcs: 300, beli: 540000, jual: 660000 },
+      { nama: "Paket jumbo frozen 500", pcs: 500, beli: 900000, jual: 950000 },
+      { nama: "Paket jumbo frozen 1000", pcs: 1000, beli: 1800000, jual: 1900000 }
+    ]
+  }
+};
+
+const jenisPembeli = document.getElementById("jenisPembeli");
+const jenisPaket = document.getElementById("jenisPaket");
+const paketSelect = document.getElementById("paket");
+const infoPaket = document.getElementById("infoPaket");
+const notif = document.getElementById("notif");
+const totalProfitBox = document.getElementById("totalProfitBox");
+
+function showNotif(msg, type = "success") {
+  notif.textContent = msg;
+  notif.className = `notif ${type}`;
+  notif.style.display = "block";
+  setTimeout(() => notif.style.display = "none", 2500);
+}
+
+function updatePaket() {
+  const pembeli = jenisPembeli.value;
+  const tipe = jenisPaket.value;
+  const paketList = dataPaket[pembeli][tipe];
+  paketSelect.innerHTML = "";
+  paketList.forEach(p => {
+    const opt = document.createElement("option");
+    opt.textContent = p.nama;
+    paketSelect.appendChild(opt);
+  });
+  tampilkanInfo();
+}
+
+function tampilkanInfo() {
+  const pembeli = jenisPembeli.value;
+  const tipe = jenisPaket.value;
+  const paket = dataPaket[pembeli][tipe].find(p => p.nama === paketSelect.value);
+  if (!paket) return;
+  const hargaPerPcs = Math.round(paket.jual / paket.pcs);
+  infoPaket.style.display = "block";
+  infoPaket.innerHTML = `
+    <b>Harga Penjualan Pack:</b><br>
+    Harga penjualan pack (patokan): Rp ${paket.jual.toLocaleString()}<br>
+    Harga per pcs (saran jual): Rp ${hargaPerPcs.toLocaleString()}
+  `;
+}
+
+function tambahData() {
+  const pembeliText = jenisPembeli.options[jenisPembeli.selectedIndex].text;
+  const tipeText = jenisPaket.options[jenisPaket.selectedIndex].text;
+  const pembeliVal = jenisPembeli.value;
+  const tipeVal = jenisPaket.value;
+  const paket = dataPaket[pembeliVal][tipeVal].find(p => p.nama === paketSelect.value);
+  const hargaJual = Number(document.getElementById("hargaJualPack").value);
+  if (!hargaJual) return showNotif("Isi harga penjualan pack dulu!", "error");
+
+  const rows = document.querySelectorAll("#rekapTable tbody tr");
+  for (let r of rows) {
+    const namaPaket = r.children[2].innerText;
+    if (namaPaket === paket.nama && r.children[0].innerText === pembeliText && r.children[1].innerText === tipeText) {
+      return showNotif("Data ini sudah ada di rekap!", "error");
+    }
+  }
+
+  const hargaPerPcs = Math.round(hargaJual / paket.pcs);
+  const profit = hargaJual - paket.beli;
+
+  const tbody = document.querySelector("#rekapTable tbody");
+  const tr = document.createElement("tr");
+  tr.innerHTML = `
+    <td>${pembeliText}</td>
+    <td>${tipeText}</td>
+    <td>${paket.nama}</td>
+    <td>${paket.pcs}</td>
+    <td>Rp ${paket.beli.toLocaleString()}</td>
+    <td>Rp ${hargaJual.toLocaleString()}</td>
+    <td>Rp ${hargaPerPcs.toLocaleString()}</td>
+    <td data-profit="${profit}">Rp ${profit.toLocaleString()}</td>
+    <td><button class="delete-btn" onclick="hapusBaris(this)">Hapus</button></td>
+  `;
+  tbody.appendChild(tr);
+  updateTotalProfit();
+  showNotif("Data berhasil ditambahkan!");
+}
+
+function hapusBaris(btn) {
+  btn.closest("tr").remove();
+  updateTotalProfit();
+  showNotif("Data berhasil dihapus!");
+}
+
+function updateTotalProfit() {
+  let total = 0;
+  document.querySelectorAll("#rekapTable tbody tr td[data-profit]").forEach(td => {
+    total += Number(td.dataset.profit);
+  });
+  totalProfitBox.textContent = `Total Profit Bersih: Rp ${total.toLocaleString()}`;
+}
+
+jenisPembeli.addEventListener("change", updatePaket);
+jenisPaket.addEventListener("change", updatePaket);
+paketSelect.addEventListener("change", tampilkanInfo);
+window.onload = updatePaket;
+</script>
+<script>
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker
+      .register("service-worker.js")
+      .then(() => console.log("Service Worker terdaftar."))
+      .catch(err => console.error("SW gagal:", err));
+  }
+</script>
+</body>
+</html>
